@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CashflowGuard 每月現金流試算</title>
+  <meta name="description" content="計算每月孝親費、車貸、房貸、基本開銷與水電瓦斯，算出每月需要多少現金流。" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="logo">💰</span>
+        <div>
+          <h1>CashflowGuard</h1>
+          <p>每月現金流試算：一眼看出每個月需要多少錢</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="btnExport" title="下載資料備份">⬇ 匯出</button>
+        <label class="btn ghost" title="從備份檔載入">⬆ 匯入
+          <input type="file" id="fileImport" accept="application/json" hidden />
+        </label>
+        <button class="btn ghost danger" id="btnReset" title="恢復成範例資料">↺ 重設</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- 左側：輸入 -->
+    <section class="inputs">
+      <div class="hint">
+        <strong>使用方式：</strong>在下方各類別填入金額，並選擇是「每月」、「每兩個月」或「每年」繳一次，系統會自動換算成每月金額。資料只會存在你自己的瀏覽器中。
+      </div>
+
+      <div class="card" id="incomeCard">
+        <div class="card-head">
+          <h2>💼 每月收入 <small>（選填，用來計算結餘）</small></h2>
+        </div>
+        <div id="incomeList" class="item-list"></div>
+        <button class="btn add" data-add="income">＋ 新增收入項目</button>
+      </div>
+
+      <div id="groups"></div>
+
+      <button class="btn add big" id="btnAddGroup">＋ 新增自訂類別</button>
+    </section>
+
+    <!-- 右側：結果 -->
+    <aside class="summary">
+      <div class="card sticky">
+        <h2>📊 每月現金流需求</h2>
+
+        <div class="big-number">
+          <span class="label">每個月至少需要</span>
+          <span class="value" id="totalExpense">$0</span>
+        </div>
+
+        <div class="donut-wrap">
+          <div class="donut" id="donut"><div class="donut-hole"><span id="donutLabel">支出結構</span></div></div>
+        </div>
+
+        <ul class="breakdown" id="breakdown"></ul>
+
+        <div class="stats">
+          <div class="stat">
+            <span>每月收入</span>
+            <b id="totalIncome">$0</b>
+          </div>
+          <div class="stat">
+            <span>每月結餘</span>
+            <b id="balance">$0</b>
+          </div>
+          <div class="stat">
+            <span>一年總支出</span>
+            <b id="yearExpense">$0</b>
+          </div>
+          <div class="stat">
+            <span>緊急預備金（6 個月）</span>
+            <b id="emergency">$0</b>
+          </div>
+        </div>
+
+        <div class="meter-block" id="meterBlock">
+          <div class="meter-label"><span>支出佔收入</span><b id="ratioText">-</b></div>
+          <div class="meter"><div class="meter-fill" id="ratioFill"></div></div>
+        </div>
+
+        <ul class="tips" id="tips"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="wrap footer">
+    資料僅儲存在本機瀏覽器（localStorage），不會上傳到任何伺服器。
+  </footer>
+
+  <!-- 貸款試算視窗 -->
+  <dialog id="loanDialog">
+    <form method="dialog" class="dialog-body">
+      <h3>🧮 貸款月付金試算</h3>
+      <p class="muted">本息平均攤還（每月繳一樣的金額）</p>
+      <label>貸款金額（元）
+        <input type="number" id="loanPrincipal" min="0" step="10000" placeholder="例如 8000000" />
+      </label>
+      <label>年利率（%）
+        <input type="number" id="loanRate" min="0" step="0.01" placeholder="例如 2.185" />
+      </label>
+      <label>貸款年限（年）
+        <input type="number" id="loanYears" min="1" step="1" placeholder="例如 30" />
+      </label>
+      <label>寬限期（年，選填，期間只繳利息）
+        <input type="number" id="loanGrace" min="0" step="1" placeholder="0" />
+      </label>
+      <div class="loan-result" id="loanResult">請輸入貸款條件</div>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn ghost">取消</button>
+        <button value="apply" class="btn primary" id="loanApply">套用金額</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
